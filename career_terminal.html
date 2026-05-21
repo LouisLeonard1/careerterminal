@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAREER TERMINAL — The Bloomberg for Talent Markets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0a0a0a; color: #e0e0e0; font-family: 'JetBrains Mono', 'Consolas', monospace; font-size: 13px; line-height: 1.5; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ============ COLOURS ============ */
+  :root {
+    --amber: #ffa500;
+    --amber-dim: #cc8400;
+    --amber-bg: #1a0f00;
+    --green: #00ff7f;
+    --red: #ff4444;
+    --orange: #ff6a00;
+    --blue: #4a9eff;
+    --gold: #d4af37;
+    --bg: #0a0a0a;
+    --bg-2: #0f0f0f;
+    --bg-3: #1a1a1a;
+    --border: #2a2a2a;
+    --text: #e0e0e0;
+    --text-dim: #999;
+    --text-mute: #666;
+  }
+
+  /* ============ NAV ============ */
+  .navbar { position: sticky; top: 0; z-index: 100; background: #000; border-bottom: 1px solid var(--amber); padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-logo { color: var(--amber); font-weight: 700; font-size: 15px; letter-spacing: 2px; }
+  .brand-v { color: var(--text-mute); font-size: 11px; }
+  .nav-links { display: flex; gap: 4px; }
+  .nav-link { font-size: 11px; padding: 6px 12px; color: var(--text-dim); letter-spacing: 1px; border: 1px solid transparent; cursor: pointer; transition: all 0.15s; }
+  .nav-link:hover { color: var(--amber); border-color: var(--border); }
+  .nav-link.active { color: var(--amber); border-color: var(--amber); background: var(--amber-bg); }
+  .nav-meta { display: flex; gap: 16px; font-size: 11px; color: var(--text-mute); }
+  .nav-meta .live { color: var(--green); }
+
+  /* ============ TICKER BANNER ============ */
+  .tape { background: var(--amber-bg); border-bottom: 1px solid var(--amber); overflow: hidden; height: 28px; position: relative; }
+  .tape-inner { position: absolute; white-space: nowrap; animation: scroll 120s linear infinite; font-size: 11px; line-height: 28px; letter-spacing: 0.5px; }
+  .tape-tkr { color: var(--amber); margin: 0 14px; font-weight: 500; }
+  .tape-val { color: var(--text-dim); }
+  .up { color: var(--green); }
+  .dn { color: var(--red); }
+  .flat { color: var(--text-mute); }
+  @keyframes scroll { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+  /* ============ VIEW SYSTEM ============ */
+  .view { display: none; padding: 20px 24px; max-width: 1400px; margin: 0 auto; }
+  .view.active { display: block; }
+
+  /* ============ LANDING ============ */
+  .hero { padding: 60px 24px 40px; text-align: left; max-width: 1000px; margin: 0 auto; }
+  .hero-eyebrow { color: var(--amber); font-size: 11px; letter-spacing: 3px; margin-bottom: 18px; }
+  .hero h1 { font-family: 'Space Grotesk', sans-serif; font-size: 56px; font-weight: 300; line-height: 1.05; letter-spacing: -1px; color: var(--text); margin-bottom: 24px; }
+  .hero h1 .accent { color: var(--amber); font-weight: 500; }
+  .hero p { font-size: 16px; color: var(--text-dim); max-width: 640px; line-height: 1.6; margin-bottom: 32px; font-family: 'Space Grotesk', sans-serif; }
+  .hero-ctas { display: flex; gap: 12px; }
+  .btn { font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 10px 20px; letter-spacing: 1.5px; cursor: pointer; transition: all 0.15s; border: 1px solid var(--border); background: transparent; color: var(--text); }
+  .btn-primary { background: var(--amber); color: #000; border-color: var(--amber); font-weight: 500; }
+  .btn-primary:hover { background: #ffb830; }
+  .btn:hover { border-color: var(--amber); color: var(--amber); }
+  .btn-primary:hover { color: #000; }
+
+  .ticker-strip { background: var(--amber-bg); border-top: 1px solid var(--amber); border-bottom: 1px solid var(--amber); margin: 40px 0; overflow: hidden; height: 32px; position: relative; }
+
+  .pillars { padding: 40px 24px 80px; max-width: 1200px; margin: 0 auto; }
+  .pillars-h { color: var(--amber); font-size: 11px; letter-spacing: 3px; margin-bottom: 30px; text-align: center; }
+  .pillar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .pillar { background: var(--bg-2); padding: 28px 24px; }
+  .pillar-num { color: var(--amber); font-size: 11px; letter-spacing: 2px; margin-bottom: 14px; }
+  .pillar-title { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 500; color: var(--text); margin-bottom: 10px; line-height: 1.2; }
+  .pillar-desc { font-size: 12px; color: var(--text-dim); line-height: 1.6; font-family: 'Space Grotesk', sans-serif; }
+
+  .preview-grid { padding: 40px 24px; max-width: 1200px; margin: 0 auto; }
+  .preview-h { color: var(--amber); font-size: 11px; letter-spacing: 3px; margin-bottom: 8px; }
+  .preview-sub { font-family: 'Space Grotesk', sans-serif; font-size: 24px; color: var(--text); font-weight: 300; margin-bottom: 30px; }
+  .preview-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .preview-card { background: var(--bg-2); border: 1px solid var(--border); padding: 20px; cursor: pointer; transition: all 0.2s; }
+  .preview-card:hover { border-color: var(--amber); transform: translateY(-2px); }
+  .pc-label { color: var(--amber); font-size: 10px; letter-spacing: 2px; margin-bottom: 8px; }
+  .pc-title { font-family: 'Space Grotesk', sans-serif; font-size: 18px; color: var(--text); font-weight: 500; margin-bottom: 6px; }
+  .pc-desc { font-size: 11px; color: var(--text-dim); line-height: 1.5; font-family: 'Space Grotesk', sans-serif; }
+  .pc-cta { margin-top: 14px; color: var(--amber); font-size: 11px; letter-spacing: 1px; }
+  .pc-cta::after { content: ' →'; }
+
+  .footer { padding: 40px 24px 24px; max-width: 1200px; margin: 0 auto; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-mute); }
+
+  /* ============ PANELS (shared by views) ============ */
+  .panel { background: var(--bg-2); border: 1px solid var(--border); padding: 12px 14px; }
+  .panel-h { color: var(--amber); font-size: 10px; letter-spacing: 1.5px; border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .panel-h .meta { color: var(--text-mute); font-weight: 400; letter-spacing: 0; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 11px; border-bottom: 1px dotted #1f1f1f; }
+  .row:last-child { border: none; }
+  .tkr { color: var(--amber); font-weight: 500; min-width: 84px; cursor: pointer; }
+  .tkr:hover { text-decoration: underline; }
+  .val { color: var(--text); }
+  .heat { padding: 8px 6px; text-align: center; font-size: 10px; border: 1px solid var(--bg-3); }
+
+  /* ============ TERMINAL VIEW ============ */
+  .terminal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .terminal-grid .panel:nth-child(3),
+  .terminal-grid .panel:nth-child(6),
+  .terminal-grid .panel:nth-child(7) { grid-column: span 2; }
+  .scrollfeed { max-height: 200px; overflow: hidden; }
+  .feed-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 11px; border-bottom: 1px dotted #1f1f1f; gap: 8px; }
+  .feed-row .dot { color: var(--green); }
+  .feed-row .desc { color: var(--text); flex: 1; }
+  .feed-row .loc { color: var(--text-mute); font-size: 10px; }
+  .feed-row .salary { color: var(--text); min-width: 60px; text-align: right; }
+
+  /* ============ SPLC VIEW ============ */
+  .splc-header { display: flex; align-items: center; gap: 12px; padding: 8px 0 16px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .splc-ticker-pick { display: flex; gap: 6px; }
+  .ticker-btn { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 4px 10px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); cursor: pointer; letter-spacing: 1px; }
+  .ticker-btn.active { background: var(--amber); color: #000; border-color: var(--amber); font-weight: 500; }
+  .ticker-btn:hover { color: var(--amber); border-color: var(--amber); }
+  .ticker-btn.active:hover { color: #000; }
+
+  .splc-grid { display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 10px; }
+  .col-h { text-align: center; color: var(--amber); font-size: 10px; letter-spacing: 2px; padding: 8px 0 4px; }
+  .col-sub { display: inline-block; background: #1a2a1a; color: var(--green); font-size: 9px; padding: 1px 6px; border-radius: 2px; margin-left: 6px; letter-spacing: 1px; }
+  .flow-card { background: #0f1419; border: 1px solid #1f2a35; border-radius: 4px; padding: 8px 10px; margin: 6px 0; cursor: pointer; transition: all 0.15s; }
+  .flow-card.in { border-left: 2px solid var(--green); }
+  .flow-card.out { border-right: 2px solid var(--orange); }
+  .flow-card:hover { background: #131a22; border-color: var(--amber); }
+  .fc-name { color: var(--text); font-size: 12px; font-weight: 500; text-align: right; }
+  .fc-role { color: var(--text-mute); font-size: 9px; text-align: right; margin-top: 1px; }
+  .fc-stat { display: flex; justify-content: space-between; margin-top: 4px; font-size: 9px; color: var(--text-mute); }
+  .fc-stat .v { color: var(--amber); }
+  .flow-card.out .fc-name, .flow-card.out .fc-role, .flow-card.out .fc-stat { text-align: left; }
+  .flow-card.out .fc-stat { flex-direction: row-reverse; }
+  .region-h { color: var(--text-mute); font-size: 9px; letter-spacing: 1px; text-align: center; padding: 8px 0 2px; }
+
+  .splc-center { display: flex; align-items: flex-start; justify-content: center; padding-top: 20px; }
+  .splc-card { background: #0a1f0a; border: 1px solid var(--amber); border-radius: 6px; padding: 14px 16px; width: 100%; max-width: 340px; box-shadow: 0 0 25px rgba(255,165,0,0.15); }
+  .splc-card-h { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+  .splc-badge { background: var(--amber); color: #000; font-size: 9px; font-weight: 500; padding: 2px 6px; border-radius: 2px; letter-spacing: 1px; }
+  .splc-card-name { color: var(--text); font-size: 14px; font-weight: 500; }
+  .splc-card-sub { color: var(--text-mute); font-size: 10px; margin-bottom: 10px; }
+  .splc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .splc-stat-label { color: var(--text-mute); font-size: 9px; letter-spacing: 1px; }
+  .splc-stat-val { color: var(--amber); font-size: 15px; font-weight: 500; }
+  .splc-divider { border-top: 1px dotted var(--border); padding-top: 8px; }
+  .splc-divider-h { color: var(--text-mute); font-size: 9px; letter-spacing: 1px; margin-bottom: 4px; }
+  .splc-bar-row { display: flex; align-items: center; margin: 2px 0; font-size: 10px; }
+  .splc-bar-label { color: var(--text-dim); width: 90px; }
+  .splc-bar-track { flex: 1; background: var(--bg-3); height: 8px; border-radius: 1px; margin-right: 6px; }
+  .splc-bar-fill { background: var(--green); height: 100%; }
+  .splc-bar-val { color: var(--amber); min-width: 42px; text-align: right; }
+
+  /* ============ COHORT VIEW ============ */
+  .cohort-controls { display: flex; gap: 16px; align-items: center; padding: 12px 0; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .cohort-controls label { color: var(--text-mute); font-size: 11px; letter-spacing: 1px; margin-right: 8px; }
+  .cohort-controls select { font-family: 'JetBrains Mono', monospace; background: var(--bg-2); color: var(--text); border: 1px solid var(--border); padding: 4px 8px; font-size: 11px; }
+  .cohort-controls select:focus { border-color: var(--amber); outline: none; }
+
+  /* ============ FLOW DETAIL ============ */
+  .flow-detail-header { display: flex; align-items: center; gap: 10px; padding: 8px 0 16px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .flow-arrow { color: var(--orange); font-size: 16px; }
+  .flow-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .flow-detail-grid .panel.full { grid-column: span 2; }
+  .bar-bg { background: var(--bg-3); height: 6px; border-radius: 1px; flex: 1; margin: 0 8px; }
+  .bar-fill { background: var(--green); height: 100%; border-radius: 1px; }
+
+  /* ============ STATUS BAR ============ */
+  .statusbar { background: #000; border-top: 1px solid var(--border); padding: 6px 24px; display: flex; justify-content: space-between; font-size: 10px; color: var(--text-mute); position: sticky; bottom: 0; }
+  .statusbar .fkey { color: var(--amber); margin-right: 4px; }
+  .statusbar .live { color: var(--green); }
+
+  /* ============ MOBILE ============ */
+  @media (max-width: 900px) {
+    .hero h1 { font-size: 36px; }
+    .pillar-grid { grid-template-columns: 1fr; }
+    .preview-cards { grid-template-columns: 1fr; }
+    .terminal-grid { grid-template-columns: 1fr; }
+    .terminal-grid .panel:nth-child(3),
+    .terminal-grid .panel:nth-child(6),
+    .terminal-grid .panel:nth-child(7) { grid-column: span 1; }
+    .splc-grid { grid-template-columns: 1fr; }
+    .flow-detail-grid { grid-template-columns: 1fr; }
+    .flow-detail-grid .panel.full { grid-column: span 1; }
+    .nav-links { display: none; }
+    .nav-meta { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <div class="brand">
+    <span class="brand-logo">CAREER TERMINAL</span>
+    <span class="brand-v">v2.4.1 BETA</span>
+  </div>
+  <div class="nav-links">
+    <span class="nav-link active" data-view="landing">HOME</span>
+    <span class="nav-link" data-view="terminal">TERMINAL</span>
+    <span class="nav-link" data-view="splc">FLOW</span>
+    <span class="nav-link" data-view="cohort">COHORT</span>
+    <span class="nav-link" data-view="detail">DETAIL</span>
+  </div>
+  <div class="nav-meta">
+    <span class="live">● LIVE</span>
+    <span>LDN <span id="clock">14:23:08</span></span>
+    <span>21-MAY-2026</span>
+  </div>
+</div>
+
+<div class="tape">
+  <div class="tape-inner">
+    <span class="tape-tkr">GS IBD</span><span class="tape-val">£85k SA</span><span class="up"> ▲ +2.4%</span>
+    <span class="tape-tkr">JPM M&amp;A</span><span class="tape-val">£82k SA</span><span class="up"> ▲ +1.8%</span>
+    <span class="tape-tkr">BLK MULTI-ASSET</span><span class="tape-val">£78k</span><span class="dn"> ▼ -0.6%</span>
+    <span class="tape-tkr">KKR PE LDN</span><span class="tape-val">£110k</span><span class="up"> ▲ +3.1%</span>
+    <span class="tape-tkr">CITADEL QIS</span><span class="tape-val">£165k</span><span class="up"> ▲ +5.7%</span>
+    <span class="tape-tkr">MAN GRP HF</span><span class="tape-val">£95k</span><span class="up"> ▲ +0.9%</span>
+    <span class="tape-tkr">LSE M.FIN</span><span class="tape-val">RNK 2</span><span class="up"> ▲</span>
+    <span class="tape-tkr">OXF PPE</span><span class="tape-val">RNK 1</span><span class="flat"> ―</span>
+    <span class="tape-tkr">SECTOR: PE</span><span class="up">▲ +2.1%</span>
+    <span class="tape-tkr">SECTOR: IBD</span><span class="up">▲ +1.4%</span>
+    <span class="tape-tkr">SECTOR: HF</span><span class="up">▲ +3.2%</span>
+    <span class="tape-tkr">SECTOR: ECM</span><span class="dn">▼ -1.8%</span>
+    <span class="tape-tkr">SECTOR: VC</span><span class="dn">▼ -0.4%</span>
+    <span class="tape-tkr">CAMBRIDGE ECON</span><span class="tape-val">RNK 1</span>
+    <span class="tape-tkr">LBS MFA</span><span class="tape-val">RNK 3</span><span class="up"> ▲</span>
+    <span class="tape-tkr">APO PE</span><span class="tape-val">£115k</span><span class="up"> ▲ +2.8%</span>
+    <span class="tape-tkr">MCK CONS</span><span class="tape-val">£95k</span><span class="dn"> ▼ -1.1%</span>
+    <span class="tape-tkr">BCG CONS</span><span class="tape-val">£93k</span><span class="dn"> ▼ -0.8%</span>
+  </div>
+</div>
+
+<!-- ================ LANDING ================ -->
+<div class="view active" id="view-landing">
+  <div class="hero">
+    <div class="hero-eyebrow">EST. 2026 · PRIVATE BETA · LONDON</div>
+    <h1>The Bloomberg<br>for the <span class="accent">talent market.</span></h1>
+    <p>Real-time intelligence on where finance hires from, where talent goes, and what they earn doing it. Track firms, sectors, universities, and entire career cohorts with the rigour you'd apply to any other asset class.</p>
+    <div class="hero-ctas">
+      <button class="btn btn-primary" onclick="showView('terminal')">LAUNCH TERMINAL →</button>
+      <button class="btn" onclick="showView('splc')">SEE A DEMO</button>
+    </div>
+  </div>
+
+  <div class="ticker-strip">
+    <div class="tape-inner" style="animation-duration: 90s; line-height: 32px;">
+      <span class="tape-tkr">142 FIRMS TRACKED</span>
+      <span class="tape-val" style="margin-right: 14px;">·</span>
+      <span class="tape-tkr">8,400+ ROLES</span>
+      <span class="tape-val" style="margin-right: 14px;">·</span>
+      <span class="tape-tkr">2.1M MOVES INDEXED</span>
+      <span class="tape-val" style="margin-right: 14px;">·</span>
+      <span class="tape-tkr">23 UNIVERSITIES</span>
+      <span class="tape-val" style="margin-right: 14px;">·</span>
+      <span class="tape-tkr">UPDATED HOURLY</span>
+      <span class="tape-val" style="margin-right: 14px;">·</span>
+      <span class="tape-tkr">EMEA + US COVERAGE</span>
+      <span class="tape-val" style="margin-right: 14px;">·</span>
+      <span class="tape-tkr">VERIFIED COMP DATA</span>
+      <span class="tape-val" style="margin-right: 14px;">·</span>
+    </div>
+  </div>
+
+  <div class="pillars">
+    <div class="pillars-h">FOUR VIEWS, ONE PRODUCT</div>
+    <div class="pillar-grid">
+      <div class="pillar">
+        <div class="pillar-num">01 / TERMINAL</div>
+        <div class="pillar-title">Live market overview</div>
+        <div class="pillar-desc">Top movers, sector heatmap, posting velocity, university rankings, watchlist. The dashboard you open in the morning.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">02 / FLOW</div>
+        <div class="pillar-title">SPLC for talent</div>
+        <div class="pillar-desc">Where does Goldman source its hires? Where does its talent go? Strategic view of any firm's talent supply chain.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">03 / COHORT</div>
+        <div class="pillar-title">Career arc tracking</div>
+        <div class="pillar-desc">Follow an entire analyst class through seven years. Retention, destinations, comp trajectory. The data behind career decisions.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">04 / DETAIL</div>
+        <div class="pillar-title">Firm-to-firm drill-down</div>
+        <div class="pillar-desc">Pick any pair — e.g. GS to Citadel — and see roles, seniority, tenure, comp uplift, and named recent moves.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">05 / WATCHLIST</div>
+        <div class="pillar-title">Track what matters</div>
+        <div class="pillar-desc">Add the firms you target. Get alerted when they post, when comp moves, when notable hires arrive or leave.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">06 / DATA</div>
+        <div class="pillar-title">Verified, not scraped</div>
+        <div class="pillar-desc">Postings via Adzuna API. Moves via LinkedIn velocity + Bloomberg desk. Comp via verified self-report. Methodology page coming.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="preview-grid">
+    <div class="preview-h">EXPLORE</div>
+    <div class="preview-sub">Pick a view to see it live →</div>
+    <div class="preview-cards">
+      <div class="preview-card" onclick="showView('terminal')">
+        <div class="pc-label">01 / TERMINAL</div>
+        <div class="pc-title">Market overview dashboard</div>
+        <div class="pc-desc">Tickers, heatmap, live feed, headlines. Everything in one screen.</div>
+        <div class="pc-cta">OPEN TERMINAL</div>
+      </div>
+      <div class="preview-card" onclick="showView('splc')">
+        <div class="pc-label">02 / FLOW</div>
+        <div class="pc-title">Goldman Sachs · Talent supply chain</div>
+        <div class="pc-desc">Inflows on the left, outflows on the right. Click any firm to drill in.</div>
+        <div class="pc-cta">SEE FLOW</div>
+      </div>
+      <div class="preview-card" onclick="showView('cohort')">
+        <div class="pc-label">03 / COHORT</div>
+        <div class="pc-title">GS 2019 analyst class · 7-year arc</div>
+        <div class="pc-desc">186 people. Where they started, where they are now, what they earn.</div>
+        <div class="pc-cta">SEE COHORT</div>
+      </div>
+      <div class="preview-card" onclick="showView('detail')">
+        <div class="pc-label">04 / DETAIL</div>
+        <div class="pc-title">GS → Citadel · Flow detail</div>
+        <div class="pc-desc">21 named exits. Comp uplift +63%. Sub-PM seat is the modal destination.</div>
+        <div class="pc-cta">SEE DETAIL</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>CAREER TERMINAL · Mock data for demonstration · Built as a product prototype</div>
+    <div>© 2026 · Press <span style="color: var(--amber);">F1</span> for help</div>
+  </div>
+</div>
+
+<!-- ================ TERMINAL ================ -->
+<div class="view" id="view-terminal">
+  <div class="terminal-grid">
+    <div class="panel">
+      <div class="panel-h"><span>TOP MOVERS — 1W</span><span class="meta">vs LAST WK</span></div>
+      <div class="row"><span class="tkr">CITADEL</span><span class="val">£165k</span><span class="up">▲ +5.7%</span></div>
+      <div class="row"><span class="tkr">KKR PE</span><span class="val">£110k</span><span class="up">▲ +3.1%</span></div>
+      <div class="row"><span class="tkr">JANE ST</span><span class="val">£200k</span><span class="up">▲ +2.9%</span></div>
+      <div class="row"><span class="tkr">APO PE</span><span class="val">£115k</span><span class="up">▲ +2.8%</span></div>
+      <div class="row"><span class="tkr">GS IBD</span><span class="val">£85k</span><span class="up">▲ +2.4%</span></div>
+      <div class="row"><span class="tkr">ECM SYND</span><span class="val">£72k</span><span class="dn">▼ -3.2%</span></div>
+      <div class="row"><span class="tkr">MCK CONS</span><span class="val">£95k</span><span class="dn">▼ -1.1%</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><span>SECTOR HEATMAP</span><span class="meta">% WoW</span></div>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-top: 4px;">
+        <div class="heat" style="background: #003d1a; color: var(--green);">HF<br><span style="font-size: 11px;">+3.2%</span></div>
+        <div class="heat" style="background: #003515; color: var(--green);">PE<br><span style="font-size: 11px;">+2.1%</span></div>
+        <div class="heat" style="background: #002a10; color: var(--green);">IBD<br><span style="font-size: 11px;">+1.4%</span></div>
+        <div class="heat" style="background: #1f1f1f; color: #aaa;">PRIV CR<br><span style="font-size: 11px;">+0.6%</span></div>
+        <div class="heat" style="background: #1f1f1f; color: #aaa;">AM<br><span style="font-size: 11px;">+0.1%</span></div>
+        <div class="heat" style="background: #2a1010; color: var(--red);">VC<br><span style="font-size: 11px;">-0.4%</span></div>
+        <div class="heat" style="background: #2a1010; color: var(--red);">CONS<br><span style="font-size: 11px;">-0.9%</span></div>
+        <div class="heat" style="background: #3a1010; color: var(--red);">ECM<br><span style="font-size: 11px;">-1.8%</span></div>
+        <div class="heat" style="background: #3a1010; color: var(--red);">CORP DEV<br><span style="font-size: 11px;">-2.1%</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><span>LIVE POSTINGS FEED</span><span class="meta">streaming</span></div>
+      <div class="scrollfeed">
+        <div class="feed-row"><span class="dot">●</span><span class="tkr">JPM</span><span class="desc">Analyst, Leveraged Finance</span><span class="loc">LDN</span><span class="salary">£82k</span></div>
+        <div class="feed-row"><span class="dot">●</span><span class="tkr">BLK</span><span class="desc">Associate, Private Credit</span><span class="loc">LDN</span><span class="salary">£105k</span></div>
+        <div class="feed-row"><span class="dot">●</span><span class="tkr">KKR</span><span class="desc">Associate, PE — Infra</span><span class="loc">LDN</span><span class="salary">£140k</span></div>
+        <div class="feed-row"><span class="dot">●</span><span class="tkr">CITI</span><span class="desc">Analyst, DCM</span><span class="loc">LDN</span><span class="salary">£78k</span></div>
+        <div class="feed-row"><span class="dot">●</span><span class="tkr">CITADEL</span><span class="desc">Quant Researcher</span><span class="loc">LDN</span><span class="salary">£180k</span></div>
+        <div class="feed-row"><span class="dot">●</span><span class="tkr">JANE ST</span><span class="desc">Quant Trader, Grad</span><span class="loc">LDN</span><span class="salary">£200k</span></div>
+        <div class="feed-row"><span class="dot">●</span><span class="tkr">APO</span><span class="desc">Associate, Credit</span><span class="loc">LDN</span><span class="salary">£115k</span></div>
+        <div class="feed-row"><span class="dot">●</span><span class="tkr">MS</span><span class="desc">VP, M&A Coverage</span><span class="loc">LDN</span><span class="salary">£165k</span></div>
+        <div class="feed-row"><span class="dot">●</span><span class="tkr">BX</span><span class="desc">Associate, Real Estate</span><span class="loc">LDN</span><span class="salary">£125k</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><span>UNI RANK MOVERS</span><span class="meta">FIN PLACEMENT</span></div>
+      <div class="row"><span class="tkr">OXF PPE</span><span class="val">RNK 1</span><span class="flat">―</span></div>
+      <div class="row"><span class="tkr">CAM ECON</span><span class="val">RNK 1</span><span class="up">▲</span></div>
+      <div class="row"><span class="tkr">LSE MFIN</span><span class="val">RNK 2</span><span class="up">▲ +1</span></div>
+      <div class="row"><span class="tkr">LBS MFA</span><span class="val">RNK 3</span><span class="up">▲ +2</span></div>
+      <div class="row"><span class="tkr">IC BUS</span><span class="val">RNK 5</span><span class="dn">▼ -1</span></div>
+      <div class="row"><span class="tkr">WBS</span><span class="val">RNK 7</span><span class="flat">―</span></div>
+      <div class="row"><span class="tkr">UCL ECON</span><span class="val">RNK 9</span><span class="dn">▼ -2</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><span>WATCHLIST</span><span class="meta">user</span></div>
+      <div class="row"><span class="tkr">SPIN VEN</span><span class="val">£72k</span><span class="up">▲ HIRING</span></div>
+      <div class="row"><span class="tkr">ALPHA WW</span><span class="val">£68k</span><span class="up">▲ HIRING</span></div>
+      <div class="row"><span class="tkr">OC14</span><span class="val">£75k</span><span class="flat">― 0</span></div>
+      <div class="row"><span class="tkr">REDINGTON</span><span class="val">£70k</span><span class="up">▲ +1</span></div>
+      <div class="row"><span class="tkr">CCLA</span><span class="val">£65k</span><span class="flat">― 0</span></div>
+      <div class="row"><span class="tkr">STAN CHRT</span><span class="val">£60k</span><span class="dn">▼ FROZEN</span></div>
+      <div class="row"><span class="tkr">WORLD BNK</span><span class="val">$78k</span><span class="up">▲ 2 NEW</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><span>HEADLINES</span><span class="meta">FEED</span></div>
+      <div class="row"><span style="color: var(--text-mute);">14:21</span><span class="val" style="flex: 1; margin-left: 10px;">JPM lifts London analyst comp 4% in mid-cycle adjustment</span><span class="tkr">JPM</span></div>
+      <div class="row"><span style="color: var(--text-mute);">13:48</span><span class="val" style="flex: 1; margin-left: 10px;">Citadel opens 12 new quant seats in EMEA, targeting STEM grads</span><span class="tkr">CITADEL</span></div>
+      <div class="row"><span style="color: var(--text-mute);">12:30</span><span class="val" style="flex: 1; margin-left: 10px;">Apollo expands London credit team, headcount up 18% YoY</span><span class="tkr">APO</span></div>
+      <div class="row"><span style="color: var(--text-mute);">11:15</span><span class="val" style="flex: 1; margin-left: 10px;">McKinsey extends graduate hiring freeze through Q3 — sources</span><span style="color: var(--red);">MCK</span></div>
+      <div class="row"><span style="color: var(--text-mute);">10:02</span><span class="val" style="flex: 1; margin-left: 10px;">LBS jumps to #3 in placement rankings; PE intake leads</span><span class="tkr">LBS</span></div>
+    </div>
+
+    <div class="panel" style="text-align: center; padding: 14px;">
+      <div style="color: var(--text-dim); font-size: 11px; margin-bottom: 8px;">Want the full picture for any firm? <span style="color: var(--amber);">Click into the SPLC view →</span></div>
+      <button class="btn" onclick="showView('splc')" style="margin: 4px;">OPEN SPLC FOR GS</button>
+      <button class="btn" onclick="showView('cohort')" style="margin: 4px;">SEE COHORT TRACKER</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================ SPLC FLOW ================ -->
+<div class="view" id="view-splc">
+  <div class="splc-header">
+    <span style="color: var(--text-mute); font-size: 11px; letter-spacing: 1px;">VIEWING:</span>
+    <div class="splc-ticker-pick">
+      <button class="ticker-btn active">GS</button>
+      <button class="ticker-btn" onclick="alert('In production: switches to MS talent flow')">MS</button>
+      <button class="ticker-btn" onclick="alert('In production: switches to JPM talent flow')">JPM</button>
+      <button class="ticker-btn" onclick="alert('In production: switches to BLK talent flow')">BLK</button>
+      <button class="ticker-btn" onclick="alert('In production: switches to Citadel talent flow')">CITADEL</button>
+    </div>
+    <span style="color: var(--text-mute); font-size: 11px; margin-left: auto;">As of May 2026 · Region: LDN <span style="color: var(--amber);">●</span></span>
+  </div>
+
+  <div class="splc-grid">
+    <div>
+      <div class="col-h">INFLOWS <span class="col-sub">142 HIRES YTD</span></div>
+      <div class="region-h">UNITED STATES</div>
+      <div class="flow-card in">
+        <div class="fc-name">Morgan Stanley</div>
+        <div class="fc-role">M&amp;A · Tech Coverage</div>
+        <div class="fc-stat"><span>Inbound</span><span class="v">28 hires</span></div>
+        <div class="fc-stat"><span>Avg seniority</span><span class="v">VP</span></div>
+      </div>
+      <div class="flow-card in">
+        <div class="fc-name">JPMorgan</div>
+        <div class="fc-role">DCM · Lev Fin · ECM</div>
+        <div class="fc-stat"><span>Inbound</span><span class="v">19 hires</span></div>
+        <div class="fc-stat"><span>Avg seniority</span><span class="v">Assoc</span></div>
+      </div>
+      <div class="flow-card in">
+        <div class="fc-name">Bank of America</div>
+        <div class="fc-role">Coverage · Industrials</div>
+        <div class="fc-stat"><span>Inbound</span><span class="v">11 hires</span></div>
+        <div class="fc-stat"><span>Avg seniority</span><span class="v">Analyst</span></div>
+      </div>
+      <div class="flow-card in">
+        <div class="fc-name">Evercore</div>
+        <div class="fc-role">Restructuring · M&amp;A</div>
+        <div class="fc-stat"><span>Inbound</span><span class="v">8 hires</span></div>
+        <div class="fc-stat"><span>Avg seniority</span><span class="v">MD</span></div>
+      </div>
+      <div class="region-h">UNITED KINGDOM</div>
+      <div class="flow-card in">
+        <div class="fc-name">Barclays</div>
+        <div class="fc-role">EMEA IB · Sponsors</div>
+        <div class="fc-stat"><span>Inbound</span><span class="v">14 hires</span></div>
+        <div class="fc-stat"><span>Avg seniority</span><span class="v">VP</span></div>
+      </div>
+      <div class="flow-card in">
+        <div class="fc-name">HSBC</div>
+        <div class="fc-role">DCM · Coverage</div>
+        <div class="fc-stat"><span>Inbound</span><span class="v">9 hires</span></div>
+        <div class="fc-stat"><span>Avg seniority</span><span class="v">Assoc</span></div>
+      </div>
+      <div class="flow-card in">
+        <div class="fc-name">Lazard</div>
+        <div class="fc-role">M&amp;A Advisory</div>
+        <div class="fc-stat"><span>Inbound</span><span class="v">6 hires</span></div>
+        <div class="fc-stat"><span>Avg seniority</span><span class="v">Dir</span></div>
+      </div>
+      <div class="region-h">CAMPUS</div>
+      <div class="flow-card in">
+        <div class="fc-name">Oxford / Cambridge</div>
+        <div class="fc-role">Graduate scheme</div>
+        <div class="fc-stat"><span>Inbound</span><span class="v">22 grads</span></div>
+      </div>
+      <div class="flow-card in">
+        <div class="fc-name">LSE / Imperial / UCL</div>
+        <div class="fc-role">Graduate scheme</div>
+        <div class="fc-stat"><span>Inbound</span><span class="v">18 grads</span></div>
+      </div>
+    </div>
+
+    <div class="splc-center">
+      <div class="splc-card">
+        <div class="splc-card-h">
+          <span class="splc-badge">GS</span>
+          <span class="splc-card-name">Goldman Sachs Group</span>
+        </div>
+        <div class="splc-card-sub">NYSE: GS · London / New York · IB+AM</div>
+        <div class="splc-stats">
+          <div>
+            <div class="splc-stat-label">EMEA HEADCOUNT</div>
+            <div class="splc-stat-val">~6,400</div>
+          </div>
+          <div>
+            <div class="splc-stat-label">NET CHANGE YTD</div>
+            <div class="splc-stat-val" style="color: var(--green);">+24</div>
+          </div>
+          <div>
+            <div class="splc-stat-label">VOL ATTRITION</div>
+            <div class="splc-stat-val" style="color: var(--orange);">11.2%</div>
+          </div>
+          <div>
+            <div class="splc-stat-label">TIME IN ROLE</div>
+            <div class="splc-stat-val">3.4 yr</div>
+          </div>
+        </div>
+        <div class="splc-divider">
+          <div class="splc-divider-h">DIVISION BREAKDOWN</div>
+          <div class="splc-bar-row"><span class="splc-bar-label">IBD</span><div class="splc-bar-track"><div class="splc-bar-fill" style="width: 78%;"></div></div><span class="splc-bar-val">2,180</span></div>
+          <div class="splc-bar-row"><span class="splc-bar-label">GBM (S&amp;T)</span><div class="splc-bar-track"><div class="splc-bar-fill" style="width: 62%;"></div></div><span class="splc-bar-val">1,720</span></div>
+          <div class="splc-bar-row"><span class="splc-bar-label">Asset Mgmt</span><div class="splc-bar-track"><div class="splc-bar-fill" style="width: 45%;"></div></div><span class="splc-bar-val">1,250</span></div>
+          <div class="splc-bar-row"><span class="splc-bar-label">Wealth Mgmt</span><div class="splc-bar-track"><div class="splc-bar-fill" style="width: 28%;"></div></div><span class="splc-bar-val">770</span></div>
+          <div class="splc-bar-row"><span class="splc-bar-label">Platform / Eng</span><div class="splc-bar-track"><div class="splc-bar-fill" style="width: 17%;"></div></div><span class="splc-bar-val">480</span></div>
+        </div>
+        <div style="border-top: 1px dotted var(--border); padding-top: 8px; margin-top: 8px; display: flex; justify-content: space-between; font-size: 9px; color: var(--text-mute);">
+          <span>HIRES YTD <span style="color: var(--green);">142</span></span>
+          <span>EXITS YTD <span style="color: var(--orange);">118</span></span>
+          <span>NET <span style="color: var(--green);">+24</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-h">OUTFLOWS <span class="col-sub">118 EXITS YTD</span></div>
+      <div class="region-h">BUY-SIDE / HEDGE FUND</div>
+      <div class="flow-card out" onclick="showView('detail')">
+        <div class="fc-name">Citadel</div>
+        <div class="fc-role">Multi-strat · Quant</div>
+        <div class="fc-stat"><span class="v">21 exits</span><span>Outbound</span></div>
+        <div class="fc-stat"><span class="v">+62% comp</span><span>Avg uplift</span></div>
+        <div style="text-align: left; color: var(--amber); font-size: 9px; margin-top: 4px;">DRILL DOWN →</div>
+      </div>
+      <div class="flow-card out">
+        <div class="fc-name">Millennium</div>
+        <div class="fc-role">Pod shop · PM seat</div>
+        <div class="fc-stat"><span class="v">14 exits</span><span>Outbound</span></div>
+        <div class="fc-stat"><span class="v">+55% comp</span><span>Avg uplift</span></div>
+      </div>
+      <div class="flow-card out">
+        <div class="fc-name">Point72</div>
+        <div class="fc-role">L/S Equity · Macro</div>
+        <div class="fc-stat"><span class="v">9 exits</span><span>Outbound</span></div>
+        <div class="fc-stat"><span class="v">+48% comp</span><span>Avg uplift</span></div>
+      </div>
+      <div class="region-h">PRIVATE EQUITY</div>
+      <div class="flow-card out">
+        <div class="fc-name">KKR</div>
+        <div class="fc-role">PE · Infra · Credit</div>
+        <div class="fc-stat"><span class="v">12 exits</span><span>Outbound</span></div>
+        <div class="fc-stat"><span class="v">+38% comp</span><span>Avg uplift</span></div>
+      </div>
+      <div class="flow-card out">
+        <div class="fc-name">Blackstone</div>
+        <div class="fc-role">PE · RE · Credit</div>
+        <div class="fc-stat"><span class="v">11 exits</span><span>Outbound</span></div>
+        <div class="fc-stat"><span class="v">+41% comp</span><span>Avg uplift</span></div>
+      </div>
+      <div class="flow-card out">
+        <div class="fc-name">Apollo</div>
+        <div class="fc-role">Credit · PE</div>
+        <div class="fc-stat"><span class="v">8 exits</span><span>Outbound</span></div>
+        <div class="fc-stat"><span class="v">+44% comp</span><span>Avg uplift</span></div>
+      </div>
+      <div class="flow-card out">
+        <div class="fc-name">CVC / EQT</div>
+        <div class="fc-role">EMEA PE</div>
+        <div class="fc-stat"><span class="v">7 exits</span><span>Outbound</span></div>
+        <div class="fc-stat"><span class="v">+35% comp</span><span>Avg uplift</span></div>
+      </div>
+      <div class="region-h">CORPORATE / OTHER</div>
+      <div class="flow-card out">
+        <div class="fc-name">Big Tech (FAANG)</div>
+        <div class="fc-role">Strat finance · CorpDev</div>
+        <div class="fc-stat"><span class="v">10 exits</span><span>Outbound</span></div>
+        <div class="fc-stat"><span class="v">+22% comp</span><span>Avg uplift</span></div>
+      </div>
+      <div class="flow-card out">
+        <div class="fc-name">Boutique IB</div>
+        <div class="fc-role">PJT · Centerview · Moelis</div>
+        <div class="fc-stat"><span class="v">11 exits</span><span>Outbound</span></div>
+        <div class="fc-stat"><span class="v">+28% comp</span><span>Avg uplift</span></div>
+      </div>
+      <div class="flow-card out">
+        <div class="fc-name">Sovereign Wealth</div>
+        <div class="fc-role">ADIA · GIC · Mubadala</div>
+        <div class="fc-stat"><span class="v">8 exits</span><span>Outbound</span></div>
+        <div class="fc-stat"><span class="v">+25% comp</span><span>Avg uplift</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================ COHORT ================ -->
+<div class="view" id="view-cohort">
+  <div class="cohort-controls">
+    <span style="color: var(--text-mute); font-size: 11px; letter-spacing: 1px;">FIRM:</span>
+    <select><option>Goldman Sachs (GS)</option><option>Morgan Stanley</option><option>JPMorgan</option></select>
+    <span style="color: var(--text-mute); font-size: 11px; letter-spacing: 1px;">COHORT:</span>
+    <select><option>2019 Analyst Class</option><option>2020 Analyst Class</option><option>2021 Analyst Class</option></select>
+    <span style="color: var(--text-mute); font-size: 11px; letter-spacing: 1px;">DIVISION:</span>
+    <select><option>All Divisions</option><option>IBD</option><option>GBM (S&amp;T)</option><option>Asset Mgmt</option></select>
+    <span style="margin-left: auto; color: var(--text-mute); font-size: 11px;">Class size: <span style="color: var(--amber);">186</span> · Tracked through May 2026</span>
+  </div>
+
+  <svg viewBox="0 0 920 500" xmlns="http://www.w3.org/2000/svg" style="display: block; width: 100%; background: var(--bg-2); border: 1px solid var(--border);">
+    <defs>
+      <linearGradient id="g-stay" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ffa500" stop-opacity="0.35"/><stop offset="100%" stop-color="#ffa500" stop-opacity="0.15"/></linearGradient>
+      <linearGradient id="g-hf" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#00ff7f" stop-opacity="0.35"/><stop offset="100%" stop-color="#00ff7f" stop-opacity="0.15"/></linearGradient>
+      <linearGradient id="g-pe" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ff6a00" stop-opacity="0.35"/><stop offset="100%" stop-color="#ff6a00" stop-opacity="0.15"/></linearGradient>
+      <linearGradient id="g-corp" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#4a9eff" stop-opacity="0.35"/><stop offset="100%" stop-color="#4a9eff" stop-opacity="0.15"/></linearGradient>
+      <linearGradient id="g-founder" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#d4af37" stop-opacity="0.35"/><stop offset="100%" stop-color="#d4af37" stop-opacity="0.15"/></linearGradient>
+      <linearGradient id="g-other" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#888" stop-opacity="0.3"/><stop offset="100%" stop-color="#888" stop-opacity="0.1"/></linearGradient>
+    </defs>
+    <text x="80" y="40" fill="#ffa500" font-size="11" font-family="JetBrains Mono,monospace" letter-spacing="2">2019 START</text>
+    <text x="80" y="54" fill="#666" font-size="9" font-family="JetBrains Mono,monospace">SUMMER ANALYST</text>
+    <text x="455" y="40" fill="#ffa500" font-size="11" font-family="JetBrains Mono,monospace" letter-spacing="2" text-anchor="middle">YR 3 (2022)</text>
+    <text x="455" y="54" fill="#666" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">FIRST MOVE WINDOW</text>
+    <text x="840" y="40" fill="#ffa500" font-size="11" font-family="JetBrains Mono,monospace" letter-spacing="2" text-anchor="end">YR 7 (2026)</text>
+    <text x="840" y="54" fill="#666" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="end">CURRENT POSITION</text>
+
+    <rect x="60" y="90" width="14" height="320" fill="#ffa500" rx="2"/>
+    <text x="50" y="250" fill="#ffa500" font-size="11" font-family="JetBrains Mono,monospace" text-anchor="end" font-weight="500">GS · 186</text>
+    <text x="50" y="264" fill="#666" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="end">100%</text>
+
+    <path d="M 74 94 C 220 94, 280 100, 420 102 L 420 150 C 280 148, 220 142, 74 140 Z" fill="url(#g-stay)"/>
+    <path d="M 74 140 C 220 142, 280 152, 420 156 L 420 196 C 280 194, 220 184, 74 182 Z" fill="url(#g-pe)"/>
+    <path d="M 74 182 C 220 184, 280 200, 420 202 L 420 236 C 280 234, 220 224, 74 222 Z" fill="url(#g-hf)"/>
+    <path d="M 74 222 C 220 224, 280 242, 420 242 L 420 272 C 280 272, 220 264, 74 262 Z" fill="url(#g-corp)"/>
+    <path d="M 74 262 C 220 264, 280 278, 420 278 L 420 300 C 280 300, 220 296, 74 294 Z" fill="url(#g-other)"/>
+    <path d="M 74 294 C 220 296, 280 306, 420 306 L 420 326 C 280 326, 220 322, 74 318 Z" fill="url(#g-founder)"/>
+    <path d="M 74 318 C 220 322, 280 332, 420 332 L 420 406 C 280 406, 220 390, 74 386 Z" fill="url(#g-other)"/>
+
+    <rect x="420" y="102" width="14" height="48" fill="#ffa500" rx="2"/>
+    <text x="442" y="118" fill="#ffa500" font-size="10" font-family="JetBrains Mono,monospace" font-weight="500">Stayed at GS</text>
+    <text x="442" y="132" fill="#888" font-size="9" font-family="JetBrains Mono,monospace">58 · 31%</text>
+
+    <rect x="420" y="156" width="14" height="40" fill="#ff6a00" rx="2"/>
+    <text x="442" y="172" fill="#ff6a00" font-size="10" font-family="JetBrains Mono,monospace" font-weight="500">Private Equity</text>
+    <text x="442" y="186" fill="#888" font-size="9" font-family="JetBrains Mono,monospace">46 · 25%</text>
+
+    <rect x="420" y="202" width="14" height="34" fill="#00ff7f" rx="2"/>
+    <text x="442" y="218" fill="#00ff7f" font-size="10" font-family="JetBrains Mono,monospace" font-weight="500">Hedge Fund</text>
+    <text x="442" y="232" fill="#888" font-size="9" font-family="JetBrains Mono,monospace">32 · 17%</text>
+
+    <rect x="420" y="242" width="14" height="30" fill="#4a9eff" rx="2"/>
+    <text x="442" y="258" fill="#4a9eff" font-size="10" font-family="JetBrains Mono,monospace" font-weight="500">Corp / Tech</text>
+    <text x="442" y="272" fill="#888" font-size="9" font-family="JetBrains Mono,monospace">22 · 12%</text>
+
+    <rect x="420" y="278" width="14" height="22" fill="#888" rx="2"/>
+    <text x="442" y="292" fill="#aaa" font-size="10" font-family="JetBrains Mono,monospace" font-weight="500">Other IB</text>
+    <text x="442" y="306" fill="#888" font-size="9" font-family="JetBrains Mono,monospace">14 · 8%</text>
+
+    <rect x="420" y="306" width="14" height="20" fill="#d4af37" rx="2"/>
+    <text x="442" y="320" fill="#d4af37" font-size="10" font-family="JetBrains Mono,monospace" font-weight="500">Founder / VC</text>
+    <text x="442" y="334" fill="#888" font-size="9" font-family="JetBrains Mono,monospace">9 · 5%</text>
+
+    <rect x="420" y="332" width="14" height="74" fill="#555" rx="2"/>
+    <text x="442" y="350" fill="#999" font-size="10" font-family="JetBrains Mono,monospace" font-weight="500">MBA / Other</text>
+    <text x="442" y="364" fill="#888" font-size="9" font-family="JetBrains Mono,monospace">5 · 3%</text>
+
+    <path d="M 434 102 C 580 102, 640 106, 760 106 L 760 142 C 640 142, 580 138, 434 150 Z" fill="url(#g-stay)"/>
+    <path d="M 434 156 C 580 168, 640 172, 760 172 L 760 196 C 640 196, 580 190, 434 196 Z" fill="url(#g-pe)"/>
+    <path d="M 434 202 C 580 210, 640 214, 760 214 L 760 238 C 640 238, 580 232, 434 236 Z" fill="url(#g-hf)"/>
+    <path d="M 434 242 C 580 248, 640 252, 760 252 L 760 272 C 640 272, 580 268, 434 272 Z" fill="url(#g-corp)"/>
+    <path d="M 434 278 C 580 284, 640 288, 760 288 L 760 302 C 640 302, 580 300, 434 300 Z" fill="url(#g-other)"/>
+    <path d="M 434 306 C 580 312, 640 316, 760 316 L 760 332 C 640 332, 580 328, 434 326 Z" fill="url(#g-founder)"/>
+    <path d="M 434 332 C 580 342, 640 350, 760 352 L 760 406 C 640 398, 580 382, 434 406 Z" fill="url(#g-other)"/>
+
+    <rect x="760" y="106" width="14" height="36" fill="#ffa500" rx="2"/>
+    <text x="782" y="118" fill="#ffa500" font-size="10" font-family="JetBrains Mono,monospace" font-weight="500">GS · VP</text>
+    <text x="782" y="132" fill="#888" font-size="9" font-family="JetBrains Mono,monospace">42 · 23%</text>
+
+    <rect x="760" y="172" width="14" height="24" fill="#ff6a00" rx="2"/>
+    <text x="782" y="184" fill="#ff6a00" font-size="10" font-family="JetBrains Mono,monospace" font-weight="500">PE — KKR / BX / APO</text>
+    <text x="782" y="194" fill="#888" font-size="9" font-family="JetBrains Mono,monospace">28 · 15%</text>
+
+    <rect x="760" y="214" width="14" height="24" fill="#00ff7f" rx="2"/>
+    <text x="782" y="226" fill="#00ff7f" font-size="10" font-family="JetBrains Mono,monospace" font-weight="500">HF — Citadel / Mlm</text>
+    <text x="782" y="236" fill="#888" font-size="9" font-family="JetBrains Mono,monospace">26 · 14%</text>
+
+    <rect x="760" y="252" width="14" height="20" fill="#4a9eff" rx="2"/>
+    <text x="782" y="264" fill="#4a9eff" font-size="10" font-family="JetBrains Mono,monospace" font-weight="500">FAANG strat-fin</text>
+    <text x="782" y="274" fill="#888" font-size="9" font-family="JetBrains Mono,monospace">18 · 10%</text>
+
+    <rect x="760" y="288" width="14" height="14" fill="#888" rx="2"/>
+    <text x="782" y="298" fill="#aaa" font-size="10" font-family="JetBrains Mono,monospace" font-weight="500">Boutiques — PJT/CVP</text>
+    <text x="782" y="308" fill="#888" font-size="9" font-family="JetBrains Mono,monospace">12 · 6%</text>
+
+    <rect x="760" y="316" width="14" height="16" fill="#d4af37" rx="2"/>
+    <text x="782" y="326" fill="#d4af37" font-size="10" font-family="JetBrains Mono,monospace" font-weight="500">Founder / VC GP</text>
+    <text x="782" y="336" fill="#888" font-size="9" font-family="JetBrains Mono,monospace">11 · 6%</text>
+
+    <rect x="760" y="352" width="14" height="54" fill="#555" rx="2"/>
+    <text x="782" y="368" fill="#999" font-size="10" font-family="JetBrains Mono,monospace" font-weight="500">MBA / SWF / Other</text>
+    <text x="782" y="382" fill="#888" font-size="9" font-family="JetBrains Mono,monospace">49 · 26%</text>
+
+    <line x1="40" y1="430" x2="880" y2="430" stroke="#2a2a2a" stroke-width="0.5"/>
+    <text x="40" y="450" fill="#666" font-size="9" font-family="JetBrains Mono,monospace">RETENTION YR 3: <tspan fill="#ffa500">31%</tspan></text>
+    <text x="220" y="450" fill="#666" font-size="9" font-family="JetBrains Mono,monospace">RETENTION YR 7: <tspan fill="#ffa500">23%</tspan></text>
+    <text x="400" y="450" fill="#666" font-size="9" font-family="JetBrains Mono,monospace">MEDIAN TENURE BEFORE EXIT: <tspan fill="#ffa500">2.8 YR</tspan></text>
+    <text x="700" y="450" fill="#666" font-size="9" font-family="JetBrains Mono,monospace">AVG COMP NOW: <tspan fill="#00ff7f">£245k</tspan></text>
+    <text x="40" y="470" fill="#666" font-size="9" font-family="JetBrains Mono,monospace">TOP YR-3 DESTINATION: <tspan fill="#ff6a00">KKR LDN (12)</tspan></text>
+    <text x="320" y="470" fill="#666" font-size="9" font-family="JetBrains Mono,monospace">TOP YR-7 SHIFT: <tspan fill="#00ff7f">HF → PM seat (+8)</tspan></text>
+    <text x="620" y="470" fill="#666" font-size="9" font-family="JetBrains Mono,monospace">FOUNDER RATE: <tspan fill="#d4af37">6% (vs 3% peer avg)</tspan></text>
+  </svg>
+
+  <div style="margin-top: 20px; padding: 16px; background: var(--bg-2); border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <div style="color: var(--amber); font-size: 10px; letter-spacing: 2px; margin-bottom: 6px;">DRILL DEEPER</div>
+      <div style="color: var(--text); font-size: 13px;">Want to see exactly who went from GS to Citadel? Open the flow detail view.</div>
+    </div>
+    <button class="btn" onclick="showView('detail')">GS → CITADEL DETAIL →</button>
+  </div>
+</div>
+
+<!-- ================ FLOW DETAIL ================ -->
+<div class="view" id="view-detail">
+  <div class="flow-detail-header">
+    <span style="color: var(--amber); font-weight: 500; letter-spacing: 1px;">GS</span>
+    <span class="flow-arrow">→</span>
+    <span style="color: var(--green); font-weight: 500; letter-spacing: 1px;">CITADEL</span>
+    <span style="color: var(--text-mute); margin-left: 10px;">|</span>
+    <span style="color: var(--text); margin-left: 6px;">Flow Detail</span>
+    <span style="background: #1a2f1a; color: var(--green); padding: 1px 5px; font-size: 9px; border-radius: 2px; letter-spacing: 1px; margin-left: 6px;">FLOW</span>
+    <span style="color: var(--text-mute); font-size: 11px; margin-left: auto;">Trailing 24 months · n = 21 verified exits</span>
+  </div>
+
+  <div class="flow-detail-grid">
+    <div class="panel">
+      <div class="panel-h"><span>SUMMARY</span><span class="meta">FLOW STATS</span></div>
+      <div class="row"><span style="color: var(--text-dim);">Total exits (24m)</span><span class="tkr">21</span></div>
+      <div class="row"><span style="color: var(--text-dim);">Run rate</span><span class="tkr">~10.5/yr</span></div>
+      <div class="row"><span style="color: var(--text-dim);">vs 2 yrs prior</span><span class="up">▲ +163%</span></div>
+      <div class="row"><span style="color: var(--text-dim);">Reverse flow (Citadel→GS)</span><span class="dn">2</span></div>
+      <div class="row"><span style="color: var(--text-dim);">Net flow</span><span class="up">-19 (GS loses)</span></div>
+      <div class="row"><span style="color: var(--text-dim);">Median tenure at GS</span><span class="tkr">2.6 yr</span></div>
+      <div class="row"><span style="color: var(--text-dim);">Median comp uplift</span><span class="up">+62%</span></div>
+      <div class="row"><span style="color: var(--text-dim);">Sign-on guarantee (avg)</span><span class="tkr">$850k</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><span>SOURCE DIVISION AT GS</span><span class="meta">% OF EXITS</span></div>
+      <div style="display: flex; align-items: center; margin: 6px 0; font-size: 11px;"><span style="color: var(--text-dim); width: 130px;">Equities S&amp;T</span><div class="bar-bg"><div class="bar-fill" style="width: 48%;"></div></div><span class="tkr" style="min-width: 30px; text-align: right;">10</span></div>
+      <div style="display: flex; align-items: center; margin: 6px 0; font-size: 11px;"><span style="color: var(--text-dim); width: 130px;">Macro / Rates</span><div class="bar-bg"><div class="bar-fill" style="width: 24%;"></div></div><span class="tkr" style="min-width: 30px; text-align: right;">5</span></div>
+      <div style="display: flex; align-items: center; margin: 6px 0; font-size: 11px;"><span style="color: var(--text-dim); width: 130px;">QIS / SDS</span><div class="bar-bg"><div class="bar-fill" style="width: 14%;"></div></div><span class="tkr" style="min-width: 30px; text-align: right;">3</span></div>
+      <div style="display: flex; align-items: center; margin: 6px 0; font-size: 11px;"><span style="color: var(--text-dim); width: 130px;">Credit Trading</span><div class="bar-bg"><div class="bar-fill" style="width: 9%;"></div></div><span class="tkr" style="min-width: 30px; text-align: right;">2</span></div>
+      <div style="display: flex; align-items: center; margin: 6px 0; font-size: 11px;"><span style="color: var(--text-dim); width: 130px;">FX / Commodities</span><div class="bar-bg"><div class="bar-fill" style="width: 5%;"></div></div><span class="tkr" style="min-width: 30px; text-align: right;">1</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><span>SENIORITY AT EXIT</span><span class="meta">ROLE LEVEL</span></div>
+      <div class="row"><span style="color: var(--text-dim);">Analyst (Yr 1-3)</span><span class="tkr">3 · 14%</span></div>
+      <div class="row"><span style="color: var(--text-dim);">Associate (Yr 4-6)</span><span class="tkr">9 · 43%</span></div>
+      <div class="row"><span style="color: var(--text-dim);">VP (Yr 7-10)</span><span class="tkr">6 · 29%</span></div>
+      <div class="row"><span style="color: var(--text-dim);">ED / Director</span><span class="tkr">2 · 10%</span></div>
+      <div class="row"><span style="color: var(--text-dim);">MD</span><span class="tkr">1 · 5%</span></div>
+      <div style="border-top: 1px dotted var(--border); margin-top: 6px; padding-top: 6px; font-size: 10px; color: var(--text-mute);">
+        <span style="color: var(--green);">●</span> Sweet spot: <span style="color: var(--amber);">Associate / VP</span> — built models, traded a book, ready for pod
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><span>DESTINATION ROLE AT CITADEL</span><span class="meta">SEAT TYPE</span></div>
+      <div class="row"><span style="color: var(--text-dim);">Portfolio Manager (own book)</span><span class="tkr">4 · 19%</span></div>
+      <div class="row"><span style="color: var(--text-dim);">PM seat — sub-PM / analyst</span><span class="tkr">8 · 38%</span></div>
+      <div class="row"><span style="color: var(--text-dim);">Quant Researcher</span><span class="tkr">5 · 24%</span></div>
+      <div class="row"><span style="color: var(--text-dim);">Execution Trader</span><span class="tkr">3 · 14%</span></div>
+      <div class="row"><span style="color: var(--text-dim);">Risk / TechOps</span><span class="tkr">1 · 5%</span></div>
+    </div>
+
+    <div class="panel full">
+      <div class="panel-h"><span>COMP UPLIFT DISTRIBUTION</span><span class="meta">£k TOTAL (BASE + BONUS)</span></div>
+      <svg viewBox="0 0 660 130" xmlns="http://www.w3.org/2000/svg" style="display: block; width: 100%;">
+        <line x1="40" y1="100" x2="640" y2="100" stroke="#2a2a2a" stroke-width="0.5"/>
+        <line x1="40" y1="20" x2="40" y2="100" stroke="#2a2a2a" stroke-width="0.5"/>
+        <rect x="60" y="78" width="48" height="22" fill="#ffa500" opacity="0.7"/>
+        <text x="84" y="115" fill="#888" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">150-200</text>
+        <text x="84" y="74" fill="#ffa500" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">2</text>
+        <rect x="120" y="64" width="48" height="36" fill="#ffa500" opacity="0.7"/>
+        <text x="144" y="115" fill="#888" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">200-300</text>
+        <text x="144" y="60" fill="#ffa500" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">3</text>
+        <rect x="180" y="46" width="48" height="54" fill="#ffa500" opacity="0.7"/>
+        <text x="204" y="115" fill="#888" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">300-400</text>
+        <text x="204" y="42" fill="#ffa500" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">4</text>
+        <rect x="240" y="28" width="48" height="72" fill="#00ff7f" opacity="0.7"/>
+        <text x="264" y="115" fill="#888" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">400-600</text>
+        <text x="264" y="24" fill="#00ff7f" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">5</text>
+        <rect x="300" y="46" width="48" height="54" fill="#00ff7f" opacity="0.7"/>
+        <text x="324" y="115" fill="#888" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">600-900</text>
+        <text x="324" y="42" fill="#00ff7f" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">4</text>
+        <rect x="360" y="64" width="48" height="36" fill="#00ff7f" opacity="0.7"/>
+        <text x="384" y="115" fill="#888" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">900-1.5M</text>
+        <text x="384" y="60" fill="#00ff7f" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">2</text>
+        <rect x="420" y="78" width="48" height="22" fill="#d4af37" opacity="0.7"/>
+        <text x="444" y="115" fill="#888" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">1.5-3M+</text>
+        <text x="444" y="74" fill="#d4af37" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">1</text>
+        <line x1="252" y1="20" x2="252" y2="100" stroke="#ff6a00" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="540" y="32" fill="#ff6a00" font-size="9" font-family="JetBrains Mono,monospace">▮ Median: £465k</text>
+        <text x="540" y="46" fill="#666" font-size="8" font-family="JetBrains Mono,monospace">at Citadel</text>
+        <text x="540" y="64" fill="#999" font-size="9" font-family="JetBrains Mono,monospace">vs £285k at GS</text>
+        <text x="540" y="78" fill="#00ff7f" font-size="9" font-family="JetBrains Mono,monospace">Uplift: +63%</text>
+      </svg>
+    </div>
+
+    <div class="panel full">
+      <div class="panel-h"><span>RECENT NOTABLE MOVES</span><span class="meta">PUBLIC RECORD</span></div>
+      <div class="row"><span style="color: var(--text-mute); min-width: 60px;">Apr-26</span><span class="val" style="flex: 1; margin-left: 8px;">VP, Equities Vol Trading → PM seat, Surveyor Capital</span><span class="up">▲ confirmed</span></div>
+      <div class="row"><span style="color: var(--text-mute); min-width: 60px;">Mar-26</span><span class="val" style="flex: 1; margin-left: 8px;">ED, Macro Rates → PM, Global Fixed Income</span><span class="up">▲ confirmed</span></div>
+      <div class="row"><span style="color: var(--text-mute); min-width: 60px;">Jan-26</span><span class="val" style="flex: 1; margin-left: 8px;">Associate, QIS → Quant Researcher, Citadel Securities</span><span class="up">▲ confirmed</span></div>
+      <div class="row"><span style="color: var(--text-mute); min-width: 60px;">Nov-25</span><span class="val" style="flex: 1; margin-left: 8px;">VP, Credit Index Trading → Sub-PM, Ashler Capital</span><span class="up">▲ confirmed</span></div>
+      <div class="row"><span style="color: var(--text-mute); min-width: 60px;">Sep-25</span><span class="val" style="flex: 1; margin-left: 8px;">MD, Systematic Equities → Portfolio Manager (book size £400m)</span><span style="color: var(--gold);">★ guaranteed</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="statusbar">
+  <div>
+    <span class="fkey">F1</span>HELP
+    <span class="fkey" style="margin-left: 12px;">F2</span>SEARCH
+    <span class="fkey" style="margin-left: 12px;">F3</span>WATCHLIST
+    <span class="fkey" style="margin-left: 12px;">F4</span>ALERTS
+    <span class="fkey" style="margin-left: 12px;">F5</span>EXPORT
+    <span class="fkey" style="margin-left: 12px;">F6</span>CHART
+  </div>
+  <div>
+    <span class="live">▮ LIVE FEED</span>
+    <span style="margin-left: 12px;">Data sources: LinkedIn velocity · Adzuna API · Bloomberg moves · verified self-report</span>
+  </div>
+</div>
+
+<script>
+  function showView(viewName) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    document.getElementById('view-' + viewName).classList.add('active');
+    document.querySelector('.nav-link[data-view="' + viewName + '"]').classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', () => showView(link.dataset.view));
+  });
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    const s = String(now.getSeconds()).padStart(2, '0');
+    const clockEl = document.getElementById('clock');
+    if (clockEl) clockEl.textContent = h + ':' + m + ':' + s;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'F1') { e.preventDefault(); alert('CAREER TERMINAL v2.4.1\\n\\nF1 Help · F2 Search · F3 Watchlist\\nF4 Alerts · F5 Export · F6 Chart\\n\\nNavigation: HOME / TERMINAL / FLOW / COHORT / DETAIL'); }
+  });
+</script>
+</body>
+</html>
